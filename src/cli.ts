@@ -21,17 +21,13 @@ async function main() {
     return;
   }
   const agent = await openDrafter();
-  try {
-    const result = await draftArticle(topic, evidence, async (topic, rows) => (await agent.generate(topic, rows)).value);
-    console.log(JSON.stringify(result, null, 2));
-    if (result.status === 'manual-review') {
-      process.exitCode = 2;
-      return;
-    }
-    if (target) console.log(JSON.stringify(await submitDraft(...target, result.draft)));
-  } finally {
-    agent.close();
+  const result = await draftArticle(topic, evidence, async (topic, rows) => (await agent.generate(topic, rows)).value);
+  console.log(JSON.stringify(result, null, 2));
+  if (result.status === 'manual-review') {
+    process.exitCode = 2;
+    return;
   }
+  if (target) console.log(JSON.stringify(await submitDraft(...target, result.draft)));
 }
 
 try {

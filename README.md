@@ -19,6 +19,12 @@ Requires Node.js 24, the `opencode` executable on PATH, and model-provider acces
 ```sh
 npm ci
 cp .env.example .env
+npm run serve
+```
+
+In a second terminal, run from the same checkout:
+
+```sh
 node --env-file=.env src/cli.ts --topic "weekend rail trips"
 node --env-file=.env src/cli.ts --topic "weekend rail trips" --submit
 ```
@@ -37,4 +43,4 @@ The offline suite exercises the pipeline with eight labeled fixtures covering sp
 
 ## Data handling and limits
 
-The model receives the topic and normalized keyword evidence only. The application never puts DataForSEO or WordPress credentials in the prompt. OpenCode has no research or publishing tools in this agent, and the application removes its local session after the call. Provider retention follows the configured provider’s policy. The validator checks structure and references. A human editor still needs to check factual accuracy, usefulness and tone. Missing evidence or rejected output goes to manual review.
+The model receives the topic and normalized keyword evidence only. The application never puts DataForSEO or WordPress credentials in the prompt. OpenCode has no research or publishing tools in this agent, and the application removes its local session after the call. Start OpenCode from this checkout so it loads the draft-only agent configuration. Provider retention follows the configured provider’s policy. The validator checks structure and references. A human editor still needs to check factual accuracy, usefulness and tone. Missing evidence or rejected output goes to manual review.

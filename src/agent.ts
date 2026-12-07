@@ -1,4 +1,4 @@
-import { createOpencode } from '@opencode-ai/sdk/v2';
+import { createOpencodeClient } from '@opencode-ai/sdk/v2';
 import { readFile } from 'node:fs/promises';
 import { schema, type Keyword } from './workflow.ts';
 
@@ -6,12 +6,14 @@ export const model = { providerID: 'anthropic', modelID: 'claude-haiku-4-5-20251
 
 export async function openDrafter() {
   const system = await readFile(new URL('../prompts/article.md', import.meta.url), 'utf8');
-  const { client, server } = await createOpencode({
-    hostname: '127.0.0.1', port: 0, timeout: 20_000,
-    config: { agent: { 'seo-drafter': { mode: 'primary', permission: 'deny' } }, default_agent: 'seo-drafter', permission: 'deny' },
-  });
+  const client = createOpencodeClient({ baseUrl: 'http://127.0.0.1:46301', directory: process.cwd() });
+  const { data: config } = await client.config.get({ directory: process.cwd() }, { signal: AbortSignal.timeout(5_000) });
+  const permission = config?.agent?.['seo-drafter']?.permission;
+  if (config?.default_agent !== 'seo-drafter' ||
+    (permission !== 'deny' && !(typeof permission === 'object' && permission['*'] === 'deny' && Object.keys(permission).length === 1))) {
+    throw new Error('Start the restricted drafting server with npm run serve');
+  }
   return {
-    close: () => server.close(),
     async generate(topic: string, evidence: Keyword[]) {
       const session = await client.session.create({ title: 'SEO article draft' });
       if (!session.data) throw new Error('Could not open an OpenCode session');

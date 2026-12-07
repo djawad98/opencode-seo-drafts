@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "seo-drafter",
+  "permission": "deny",
+  "agent": {
+    "seo-drafter": {
+      "description": "Draft articles from supplied keyword evidence",
+      "mode": "primary",
+      "permission": "deny"
+    }
+  }
+}
