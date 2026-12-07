@@ -1,0 +1,56 @@
+x-application: &application
+  image: opencode-seo-drafts:local
+  build: .
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: drafts
+      POSTGRES_USER: drafts
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - drafts-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/10-drafts.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U drafts -d drafts"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  opencode:
+    <<: *application
+    command: ["npm", "run", "serve"]
+    environment:
+      OPENCODE_HOST: 0.0.0.0
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:46301/config').then(r => { if (!r.ok) process.exitCode = 1 })"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  agent:
+    <<: *application
+    profiles: [cli]
+    depends_on:
+      db:
+        condition: service_healthy
+      opencode:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: drafts
+      PGUSER: drafts
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      OPENCODE_URL: http://opencode:46301
+      DATAFORSEO_LOGIN: ${DATAFORSEO_LOGIN:-}
+      DATAFORSEO_PASSWORD: ${DATAFORSEO_PASSWORD:-}
+      WORDPRESS_URL: ${WORDPRESS_URL:-}
+      WORDPRESS_USERNAME: ${WORDPRESS_USERNAME:-}
+      WORDPRESS_APP_PASSWORD: ${WORDPRESS_APP_PASSWORD:-}
+    entrypoint: ["node", "src/cli.ts"]
+    command: []
+
+volumes:
+  drafts-data:

@@ -5,6 +5,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: drafts
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: drafts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U drafts -d drafts_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,5 +26,12 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - run: npm run eval
+      - run: npm run test:postgres
+        env:
+          TEST_DATABASE_URL: postgresql://drafts:test-only@127.0.0.1:5432/drafts_test
+      - run: docker compose up --build -d --wait
+        env:
+          POSTGRES_PASSWORD: test-only

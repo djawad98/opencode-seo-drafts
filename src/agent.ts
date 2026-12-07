@@ -6,7 +6,7 @@ export const model = { providerID: 'anthropic', modelID: 'claude-haiku-4-5-20251
 
 export async function openDrafter() {
   const system = await readFile(new URL('../prompts/article.md', import.meta.url), 'utf8');
-  const client = createOpencodeClient({ baseUrl: 'http://127.0.0.1:46301', directory: process.cwd() });
+  const client = createOpencodeClient({ baseUrl: process.env.OPENCODE_URL ?? 'http://127.0.0.1:46301', directory: process.cwd() });
   const { data: config } = await client.config.get({ directory: process.cwd() }, { signal: AbortSignal.timeout(5_000) });
   const permission = config?.agent?.['seo-drafter']?.permission;
   if (config?.default_agent !== 'seo-drafter' ||

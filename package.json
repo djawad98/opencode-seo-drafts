@@ -10,9 +10,19 @@
     "start": "node src/cli.ts",
     "test": "node --test tests/*.test.ts",
     "eval": "node evals/run.ts",
-    "serve": "OPENCODE_CONFIG=\"$PWD/opencode.json\" OPENCODE_CONFIG_CONTENT=\"$(cat opencode.json)\" opencode serve --hostname 127.0.0.1 --port 46301"
+    "serve": "OPENCODE_CONFIG=\"$PWD/opencode.json\" OPENCODE_CONFIG_CONTENT=\"$(cat opencode.json)\" opencode serve --hostname \"${OPENCODE_HOST:-127.0.0.1}\" --port 46301",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node src/migrate.ts",
+    "test:postgres": "node tests/postgres.integration.ts"
   },
   "dependencies": {
-    "@opencode-ai/sdk": "1.19.6"
+    "@opencode-ai/sdk": "1.19.6",
+    "opencode-ai": "1.19.6",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.9.3"
   }
 }

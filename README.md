@@ -1,46 +1,43 @@
 # OpenCode SEO Draft Agent
 
-Fetch keyword evidence from DataForSEO, draft an article with the OpenCode SDK, and optionally send it to WordPress for editor review. The command previews the draft by default. The optional write always creates a WordPress post with status `draft`.
+Generate an editable WordPress article draft from DataForSEO keyword evidence. PostgreSQL saves the reviewed version so submitting it doesn't repeat keyword research or model calls.
 
 ```mermaid
 flowchart LR
-  Topic --> DataForSEO
-  DataForSEO -->|Keyword records| OpenCode
-  OpenCode -->|Structured article| Validation
-  Validation --> Preview
-  Validation -->|Missing evidence or invalid output| Review[Manual review]
-  Preview -->|Explicit submit flag| WordPress[WordPress draft]
+  DataForSEO -->|Keyword evidence| OpenCode
+  OpenCode --> Validator
+  Validator -->|Draft or manual review| Postgres[(PostgreSQL)]
+  Postgres -->|Editor submits saved draft| WordPress[WordPress draft]
 ```
 
-## Run
+[Project demo](https://seo-agents.djawadg.ir/) · [Architecture](docs/architecture.md) · [Submission decision](docs/adr/0001-claim-before-submission.md)
 
-Requires Node.js 24, the `opencode` executable on PATH, and model-provider access configured in OpenCode. The SDK is pinned in package.json. The model snapshot is `anthropic/claude-haiku-4-5-20251001`.
+## Run with Docker Compose
+
+```sh
+cp .env.example .env
+# Set a database password and API credentials in .env.
+docker compose up --build -d --wait
+docker compose run --rm agent --topic "weekend rail trips"
+docker compose run --rm agent --submit-id <run-id>
+```
+
+The first command that runs the agent prints the draft and its run ID. Review the JSON, then pass that ID to send the saved text to WordPress with status `draft`. The database keeps the WordPress post ID. If a run stays in `submitting`, [check WordPress before retrying](docs/adr/0001-claim-before-submission.md).
+
+Set `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, and an `ANTHROPIC_API_KEY` with access to `claude-haiku-4-5-20251001`. For submission, configure your HTTPS WordPress site and an application password for a user who can create drafts. The keyword lookup uses Google Ads volumes for English in the United States. Run `docker compose down` to stop services and keep saved drafts. Docker Compose exposes no host ports.
+
+For native development, install dependencies with Node.js 24 and start the restricted server with `npm run serve`. Set `DATABASE_URL` and run `npm run db:migrate` to set up PostgreSQL. Use `node --env-file=.env src/cli.ts --topic "weekend rail trips"` or pass `--submit-id <run-id>` to the same CLI.
+
+## Checks
 
 ```sh
 npm ci
-cp .env.example .env
-npm run serve
-```
-
-In a second terminal, run from the same checkout:
-
-```sh
-node --env-file=.env src/cli.ts --topic "weekend rail trips"
-node --env-file=.env src/cli.ts --topic "weekend rail trips" --submit
-```
-
-Set your DataForSEO API login and password locally. For submit, set the HTTPS WordPress site URL and use an application password for a user permitted to create drafts. The submit command generates a fresh draft for review in WordPress. If a WordPress request times out, check the editor for an existing draft before retrying. The integration uses Google Ads keyword volumes for English in the United States.
-
-## Evaluation
-
-```sh
+npm run typecheck
 npm test
 npm run eval
-npm run eval -- --live
+TEST_DATABASE_URL=postgresql://user:password@localhost/testdb npm run test:postgres
 ```
 
-The offline suite exercises the pipeline with eight labeled fixtures covering sparse evidence, unsupported numbers, unknown citations, markup, schema failures, and provider failure. The live suite sends synthetic evidence to the pinned model and records acceptance, per-call latency, model token counts and SDK-reported model cost in `eval-results.json`. The live suite does not send requests to DataForSEO or WordPress. Read the [evaluation rubric](evals/README.md) before interpreting the results.
+Eight offline fixtures exercise evidence checks, malformed output, and the manual-review fallback. The database check verifies persisted previews, concurrent claims, review blocking, and stored WordPress IDs. The [optional live model suite](evals/README.md) records latency, token usage, and SDK-reported cost against synthetic evidence. No DataForSEO or WordPress requests are made by the live suite.
 
-## Data handling and limits
-
-The model receives the topic and normalized keyword evidence only. The application never puts DataForSEO or WordPress credentials in the prompt. OpenCode has no research or publishing tools in this agent, and the application removes its local session after the call. Start OpenCode from this checkout so it loads the draft-only agent configuration. Provider retention follows the configured provider’s policy. The validator checks structure and references. A human editor still needs to check factual accuracy, usefulness and tone. Missing evidence or rejected output goes to manual review.
+The model receives the topic and normalized keyword rows. It cannot call research or publishing tools. A human editor still checks factual accuracy, usefulness, and tone before publication.
