@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { openDrafter } from './agent.ts';
-import { research, submitDraft } from './services.ts';
+import { research, submitDraft, wordpressDraftEndpoint } from './services.ts';
 import { openDraftStore } from './store.ts';
 import { draftArticle, type Draft } from './workflow.ts';
 
@@ -13,7 +13,7 @@ function env(name: string) {
 }
 
 function wordpressTarget() {
-  return [env('WORDPRESS_URL'), env('WORDPRESS_USERNAME'), env('WORDPRESS_APP_PASSWORD')] as const;
+  return [wordpressDraftEndpoint(env('WORDPRESS_URL')), env('WORDPRESS_USERNAME'), env('WORDPRESS_APP_PASSWORD')] as const;
 }
 
 async function sendDraft(target: ReturnType<typeof wordpressTarget>, draft: Draft, store?: Store, id?: string) {

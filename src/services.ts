@@ -29,14 +29,18 @@ export async function research(topic: string, login: string, password: string, r
   ).slice(0, 10);
 }
 
-export async function submitDraft(site: string, username: string, password: string, draft: Draft, request = fetch) {
+export function wordpressDraftEndpoint(site: string) {
   const root = new URL(site);
   if (root.protocol !== 'https:' || root.username || root.password || root.search || root.hash) {
     throw new Error('WORDPRESS_URL must be an HTTPS site URL without credentials, query, or fragment');
   }
   if (!root.pathname.endsWith('/')) root.pathname += '/';
+  return new URL('wp-json/wp/v2/posts', root);
+}
+
+export async function submitDraft(endpoint: URL, username: string, password: string, draft: Draft, request = fetch) {
   const content = draft.paragraphs.map(p => `<p>${p.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`).join('\n');
-  const data = await post(new URL('wp-json/wp/v2/posts', root), authorization(username, password),
+  const data = await post(endpoint, authorization(username, password),
     { title: draft.title, content, status: 'draft' }, 'WordPress', request);
   if (!Number.isSafeInteger(data.id) || data.id < 1 || data.status !== 'draft') {
     throw new Error('WordPress did not confirm a draft; check the admin before retrying');

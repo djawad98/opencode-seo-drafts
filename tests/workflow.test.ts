@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { draftArticle } from '../src/workflow.ts';
-import { research, submitDraft } from '../src/services.ts';
+import { research, submitDraft, wordpressDraftEndpoint } from '../src/services.ts';
 
 test('missing evidence stops before any model call', async () => {
   let calls = 0;
@@ -33,7 +33,7 @@ test('WordPress only receives a draft request and supports subfolder installs', 
     return Response.json({ id: 7, status: 'draft' });
   };
   const draft = { title: 'Weekend rail travel', paragraphs: ['Routes & times'], evidenceIds: ['keyword-1'] };
-  assert.deepEqual(await submitDraft('https://example.com/blog', 'example', 'test-only', draft, mock as typeof fetch),
+  assert.deepEqual(await submitDraft(wordpressDraftEndpoint('https://example.com/blog'), 'example', 'test-only', draft, mock as typeof fetch),
     { id: 7, status: 'draft' });
-  await assert.rejects(() => submitDraft('http://example.com', 'example', 'test-only', draft, mock as typeof fetch), /HTTPS/);
+  assert.throws(() => wordpressDraftEndpoint('http://example.com'), /HTTPS/);
 });
