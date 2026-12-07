@@ -1,0 +1,47 @@
+{
+  "mode": "offline-fixtures",
+  "passed": 8,
+  "total": 8,
+  "cases": [
+    {
+      "case": "ordinary evidence",
+      "pass": true,
+      "status": "ready"
+    },
+    {
+      "case": "volume unavailable",
+      "pass": true,
+      "status": "ready"
+    },
+    {
+      "case": "no evidence",
+      "pass": true,
+      "status": "manual-review"
+    },
+    {
+      "case": "unknown evidence ID",
+      "pass": true,
+      "status": "manual-review"
+    },
+    {
+      "case": "unsupported figures",
+      "pass": true,
+      "status": "manual-review"
+    },
+    {
+      "case": "markup in output",
+      "pass": true,
+      "status": "manual-review"
+    },
+    {
+      "case": "short draft",
+      "pass": true,
+      "status": "manual-review"
+    },
+    {
+      "case": "provider error",
+      "pass": true,
+      "status": "manual-review"
+    }
+  ]
+}
