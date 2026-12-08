@@ -12,7 +12,13 @@ export function openKeywordArchive(connectionString: string) {
   if (new URL(connectionString).protocol !== 'mysql:') {
     throw new Error('KEYWORD_MYSQL_URL must use mysql://');
   }
-  const pool = createPool({ uri: connectionString, connectionLimit: 2, connectTimeout: 5_000 });
+  const ca = process.env.KEYWORD_MYSQL_CA;
+  const pool = createPool({
+    uri: connectionString,
+    connectionLimit: 2,
+    connectTimeout: 5_000,
+    ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
+  });
   return {
     async migrate() {
       // ponytail: retain the latest snapshot per topic. Add snapshot IDs if editors need history.

@@ -17,7 +17,7 @@ try {
   await client.connect(new StdioClientTransport({
     command: process.execPath,
     args: ['src/mcp.ts'],
-    env: { KEYWORD_MYSQL_URL: url },
+    env: { KEYWORD_MYSQL_URL: url, KEYWORD_MYSQL_CA: process.env.KEYWORD_MYSQL_CA ?? '' },
   }));
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name), ['get_keyword_evidence']);

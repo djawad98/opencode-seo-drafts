@@ -30,7 +30,7 @@ For native development, install dependencies with Node.js 24 and start the restr
 
 ## Optional MySQL archive and MCP tool
 
-Set `KEYWORD_MYSQL_URL` to an existing MySQL 8.4 database. Initialize the table with `node --env-file=.env src/migrate-keywords.ts`. The CLI then writes the latest DataForSEO keyword snapshot for each topic. PostgreSQL still owns draft state and WordPress submission.
+Set `KEYWORD_MYSQL_URL` to an existing MySQL 8.4 database. Set `KEYWORD_MYSQL_CA` to the PEM of its dedicated trusted CA to connect over TLS. Initialize the table with `node --env-file=.env src/migrate-keywords.ts`. The CLI then writes the latest DataForSEO keyword snapshot for each topic. PostgreSQL still owns draft state and WordPress submission.
 
 Run `node src/mcp.ts` as a local stdio MCP server from this checkout. Give the client a `KEYWORD_MYSQL_URL` for a separate account with SELECT access to `keyword_evidence`. The only tool, `get_keyword_evidence`, reads the snapshot for an exact topic. It does not create drafts, call DataForSEO, or write to MySQL. The restricted OpenCode drafting server has no access to the MCP process.
 
