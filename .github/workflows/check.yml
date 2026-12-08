@@ -46,18 +46,14 @@ jobs:
       - run: npm run test:postgres
         env:
           TEST_DATABASE_URL: postgresql://drafts:test-only@127.0.0.1:5432/drafts_test
-      - name: Trust the isolated MySQL test server CA
+      - name: Test MySQL and MCP over TLS
         env:
           MYSQL_CONTAINER_ID: ${{ job.services.mysql.id }}
-        run: |
-          {
-            echo 'KEYWORD_MYSQL_CA<<MYSQL_CA_PEM'
-            docker exec "$MYSQL_CONTAINER_ID" cat /var/lib/mysql/ca.pem
-            echo 'MYSQL_CA_PEM'
-          } >> "$GITHUB_ENV"
-      - run: npm run test:mysql-mcp
-        env:
           TEST_MYSQL_URL: mysql://keywords:local-test-only@127.0.0.1:3306/keywords_test
+        run: |
+          KEYWORD_MYSQL_CA="$(docker exec "$MYSQL_CONTAINER_ID" cat /var/lib/mysql/ca.pem)"
+          export KEYWORD_MYSQL_CA
+          npm run test:mysql-mcp
       - run: docker compose up --build -d --wait
         env:
           POSTGRES_PASSWORD: test-only
