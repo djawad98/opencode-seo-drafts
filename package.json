@@ -13,12 +13,16 @@
     "serve": "OPENCODE_CONFIG=\"$PWD/opencode.json\" OPENCODE_CONFIG_CONTENT=\"$(cat opencode.json)\" opencode serve --hostname \"${OPENCODE_HOST:-127.0.0.1}\" --port 46301",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node src/migrate.ts",
-    "test:postgres": "node tests/postgres.integration.ts"
+    "test:postgres": "node tests/postgres.integration.ts",
+    "test:mysql-mcp": "node tests/mysql-mcp.integration.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@opencode-ai/sdk": "1.19.6",
+    "mysql2": "3.26.1",
     "opencode-ai": "1.19.6",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { openDrafter } from './agent.ts';
 import { research, submitDraft, wordpressDraftEndpoint } from './services.ts';
+import { openKeywordArchive } from './keyword-archive.ts';
 import { openDraftStore } from './store.ts';
 import { draftArticle, type Draft } from './workflow.ts';
 
@@ -50,6 +51,16 @@ async function main() {
     if (!topic || topic.length > 80) throw new Error('Provide --topic with a keyword of at most 80 characters');
     const target = values.submit ? wordpressTarget() : null;
     const evidence = await research(topic, env('DATAFORSEO_LOGIN'), env('DATAFORSEO_PASSWORD'));
+    const archiveURL = process.env.KEYWORD_MYSQL_URL;
+    if (archiveURL) {
+      const archive = openKeywordArchive(archiveURL);
+      try {
+        await archive.save(topic, evidence);
+      } finally {
+        await archive.close();
+      }
+    }
+
     const result = await draftArticle(topic, evidence, async (topic, rows) => {
       const agent = await openDrafter();
       return (await agent.generate(topic, rows)).value;

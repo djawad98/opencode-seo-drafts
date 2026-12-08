@@ -28,6 +28,12 @@ Set `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`, and an `ANTHROPIC_API_KEY` with a
 
 For native development, install dependencies with Node.js 24 and start the restricted server with `npm run serve`. Set `DATABASE_URL` and run `npm run db:migrate` to set up PostgreSQL. Use `node --env-file=.env src/cli.ts --topic "weekend rail trips"` or pass `--submit-id <run-id>` to the same CLI.
 
+## Optional MySQL archive and MCP tool
+
+Set `KEYWORD_MYSQL_URL` to an existing MySQL 8.4 database. Initialize the table with `node --env-file=.env src/migrate-keywords.ts`. The CLI then writes the latest DataForSEO keyword snapshot for each topic. PostgreSQL still owns draft state and WordPress submission.
+
+Run `node src/mcp.ts` as a local stdio MCP server from this checkout. Give the client a `KEYWORD_MYSQL_URL` for a separate account with SELECT access to `keyword_evidence`. The only tool, `get_keyword_evidence`, reads the snapshot for an exact topic. It does not create drafts, call DataForSEO, or write to MySQL. The restricted OpenCode drafting server has no access to the MCP process.
+
 ## Checks
 
 ```sh
@@ -36,6 +42,7 @@ npm run typecheck
 npm test
 npm run eval
 TEST_DATABASE_URL=postgresql://user:password@localhost/testdb npm run test:postgres
+TEST_MYSQL_URL=mysql://user:password@localhost/testdb npm run test:mysql-mcp
 ```
 
 Eight offline fixtures exercise evidence checks, malformed output, and the manual-review fallback. The database check verifies persisted previews, concurrent claims, review blocking, and stored WordPress IDs. The [optional live model suite](evals/README.md) records latency, token usage, and SDK-reported cost against synthetic evidence. No DataForSEO or WordPress requests are made by the live suite.
